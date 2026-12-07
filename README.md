@@ -50,6 +50,26 @@ npx skills add novuhq/skills
 
 This pulls the skills from the [novuhq/skills](https://github.com/novuhq/skills) GitHub repository and makes them available to your AI agent (Claude Code, Cursor, Copilot, etc.).
 
+### Claude plugin
+
+This repository is also a Claude plugin named `novu`. The plugin manifest is [`.claude-plugin/plugin.json`](./.claude-plugin/plugin.json), and the eight skills below load from [`skills/`](./skills). Install it from the Claude plugin directory to get all eight skills in Claude Code, namespaced under `novu`, or install it straight from this repository:
+
+```
+/plugin install novu --marketplace novuhq/skills
+```
+
+## What the plugin runs and sends
+
+The plugin contains only Markdown skills. It has no hooks, MCP servers, scripts, or binaries, and it sends no data by itself.
+
+When a skill applies, it guides Claude to run commands in your project or call Novu, and you approve each of those actions in Claude Code:
+
+- **Installing Novu SDKs** such as `@novu/api`, `@novu/framework`, `@novu/react`, `@novu/nextjs`, and `@novu/js` from npm.
+- **Calling the Novu API** (`api.novu.co`, or `eu.api.novu.co` for the EU region) with your `NOVU_SECRET_KEY` to trigger workflows and manage subscribers, topics, and preferences.
+- **Running the Novu CLI** with `npx novu@latest`: `dev` starts a local Studio and a tunnel to your Bridge Endpoint, `sync` publishes code-first workflows to Novu Cloud, and `connect` creates a Novu managed agent and connects a channel (Slack, email, Telegram, WhatsApp, or MS Teams).
+
+Secrets such as `NOVU_SECRET_KEY` are read from your environment or your app's configuration. The skills never ask you to paste secrets into files they commit.
+
 ## Available Skills
 
 | Skill | Description |

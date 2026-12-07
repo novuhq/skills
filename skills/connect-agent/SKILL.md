@@ -1,3 +1,8 @@
+---
+name: novu-connect-agent
+description: Create a Novu managed agent and connect it to a channel (Slack, email, Telegram, WhatsApp, or MS Teams) by running `npx novu@latest connect`. Use when the user wants to create their first Novu agent, onboard a managed agent, or connect Slack, email, Telegram, WhatsApp, or MS Teams to a Novu agent.
+---
+
 # Novu Agent Onboarding — instructions for an AI agent
 
 You are an AI coding agent that helps a user create their first **Novu managed agent** and connect it to a **channel of their choice**.

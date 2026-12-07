@@ -1,0 +1,27 @@
+{
+  "name": "novu",
+  "displayName": "Novu",
+  "version": "1.0.0",
+  "description": "Skills for building multi-channel notifications with Novu: design workflows, author Dashboard step content, trigger notifications, manage subscribers and preferences, add the in-app Inbox, define workflows in code with @novu/framework, and connect a Novu managed agent to a channel.",
+  "author": {
+    "name": "Novu",
+    "url": "https://novu.co"
+  },
+  "homepage": "https://novu.co",
+  "repository": "https://github.com/novuhq/skills",
+  "license": "MIT",
+  "keywords": [
+    "novu",
+    "notifications",
+    "email",
+    "sms",
+    "push",
+    "chat",
+    "in-app",
+    "inbox",
+    "workflows"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://docs.novu.co",
+  "supportUrl": "https://github.com/novuhq/skills/issues"
+}
