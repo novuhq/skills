@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "novu": {
+      "type": "streamable-http",
+      "url": "https://mcp.novu.co/",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "dcr"
+            },
+            "authorizationUrl": "https://clerk.dashboard.novu.co/oauth/authorize",
+            "tokenUrl": "https://clerk.dashboard.novu.co/oauth/token",
+            "registrationUrl": "https://clerk.dashboard.novu.co/oauth/register"
+          }
+        }
+      }
+    }
+  }
+}
