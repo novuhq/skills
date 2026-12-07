@@ -12,7 +12,8 @@
               "mode": "dcr"
             },
             "authorizationUrl": "https://clerk.dashboard.novu.co/oauth/authorize",
-            "tokenUrl": "https://clerk.dashboard.novu.co/oauth/token"
+            "tokenUrl": "https://clerk.dashboard.novu.co/oauth/token",
+            "registrationUrl": "https://clerk.dashboard.novu.co/oauth/register"
           }
         }
       }
