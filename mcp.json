@@ -7,7 +7,9 @@
       "extensions": {
         "com.openai": {
           "auth": {
-            "type": "oauth"
+            "type": "oauth",
+            "authorizationUrl": "https://clerk.dashboard.novu.co/oauth/authorize",
+            "tokenUrl": "https://clerk.dashboard.novu.co/oauth/token"
           }
         }
       }
