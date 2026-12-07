@@ -8,6 +8,9 @@
         "com.openai": {
           "auth": {
             "type": "oauth",
+            "client": {
+              "mode": "dcr"
+            },
             "authorizationUrl": "https://clerk.dashboard.novu.co/oauth/authorize",
             "tokenUrl": "https://clerk.dashboard.novu.co/oauth/token"
           }
