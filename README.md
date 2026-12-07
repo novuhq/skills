@@ -60,21 +60,15 @@ This repository is also a Claude plugin named `novu`. The plugin manifest is [`.
 
 ### OpenAI plugin
 
-The same skills are packaged as an OpenAI plugin for ChatGPT and Codex, together with the hosted Novu MCP server. The manifest is [`openai-plugin/plugin.json`](./openai-plugin/plugin.json), the MCP server is declared in [`openai-plugin/mcp.json`](./openai-plugin/mcp.json), and the icon is [`assets/icon.png`](./assets/icon.png). Maintainers build the upload ZIP for [platform.openai.com/plugins](https://platform.openai.com/plugins) from the committed files with:
+The same skills are packaged as an OpenAI plugin for ChatGPT and Codex, together with the hosted Novu MCP server. The manifest is [`openai-plugin/plugin.json`](./openai-plugin/plugin.json), the MCP server is declared in [`openai-plugin/mcp.json`](./openai-plugin/mcp.json), and the icon is [`assets/icon.png`](./assets/icon.png). These files sit in `openai-plugin/` rather than the repository root so they don't clash with the Claude plugin's manifest in `.claude-plugin/`.
 
-```bash
-sh scripts/package-openai-plugin.sh
-```
-
-These files sit in `openai-plugin/` rather than the repository root so they don't clash with the Claude plugin's manifest in `.claude-plugin/`. The ZIP is written to `dist/` and puts `plugin.json` and `mcp.json` at its root, next to `skills/`, `assets/`, `README.md`, and `LICENSE`.
+To build the upload ZIP for [platform.openai.com/plugins](https://platform.openai.com/plugins), copy `openai-plugin/plugin.json` and `openai-plugin/mcp.json` next to `skills/`, `assets/`, `README.md`, and `LICENSE`, then zip those files with no folder above them.
 
 ## What the plugin runs and sends
 
 The skills are Markdown only. The plugin has no hooks, local servers, or binaries.
 
 The OpenAI plugin also connects to the Novu MCP server hosted at `https://mcp.novu.co/`. You sign in to Novu with OAuth when you connect it, and its tools read and change your Novu workflows, subscribers, preferences, integrations, and agents, and can trigger notifications. The Claude plugin does not include the MCP server.
-
-The one script in this repository, `scripts/package-openai-plugin.sh`, is a maintainer tool that builds the OpenAI upload ZIP. The plugin never runs it.
 
 When a skill applies, it guides the agent (Claude, ChatGPT, or Codex) to run commands in your project or call Novu, and you approve each of those actions:
 
