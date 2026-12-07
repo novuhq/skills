@@ -1,0 +1,17 @@
+{
+  "name": "novu",
+  "owner": {
+    "name": "Novu",
+    "url": "https://novu.co"
+  },
+  "metadata": {
+    "description": "Novu's Claude plugin for building multi-channel notification systems."
+  },
+  "plugins": [
+    {
+      "name": "novu",
+      "source": "./",
+      "description": "Skills for building multi-channel notifications with Novu: workflows, triggers, subscribers, preferences, the in-app Inbox, @novu/framework, and managed agents."
+    }
+  ]
+}
