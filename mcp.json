@@ -3,7 +3,14 @@
   "mcpServers": {
     "novu": {
       "type": "streamable-http",
-      "url": "https://mcp.novu.co/"
+      "url": "https://mcp.novu.co/",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth"
+          }
+        }
+      }
     }
   }
 }
