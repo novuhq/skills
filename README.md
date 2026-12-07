@@ -60,17 +60,21 @@ This repository is also a Claude plugin named `novu`. The plugin manifest is [`.
 
 ### OpenAI plugin
 
-The same skills are packaged as an OpenAI plugin for ChatGPT and Codex. The manifest is the root [`plugin.json`](./plugin.json), and the icon is [`assets/icon.png`](./assets/icon.png). Maintainers build the upload ZIP for [platform.openai.com/plugins](https://platform.openai.com/plugins) from the committed files with:
+The same skills are packaged as an OpenAI plugin for ChatGPT and Codex, together with the hosted Novu MCP server. The manifest is the root [`plugin.json`](./plugin.json), the MCP server is declared in [`mcp.json`](./mcp.json), and the icon is [`assets/icon.png`](./assets/icon.png). Maintainers build the upload ZIP for [platform.openai.com/plugins](https://platform.openai.com/plugins) from the committed files with:
 
 ```bash
 sh scripts/package-openai-plugin.sh
 ```
 
-The ZIP is written to `dist/` and contains `plugin.json`, `skills/`, `assets/`, `README.md`, and `LICENSE`.
+The ZIP is written to `dist/` and contains `plugin.json`, `mcp.json`, `skills/`, `assets/`, `README.md`, and `LICENSE`.
 
 ## What the plugin runs and sends
 
-The plugin contains only Markdown skills. It has no hooks, MCP servers, or binaries, and it sends no data by itself. The one script in this repository, `scripts/package-openai-plugin.sh`, is a maintainer tool that builds the OpenAI upload ZIP. The plugin never runs it.
+The skills are Markdown only. The plugin has no hooks, local servers, or binaries.
+
+The OpenAI plugin also connects to the Novu MCP server hosted at `https://mcp.novu.co/`. You sign in to Novu with OAuth when you connect it, and its tools read and change your Novu workflows, subscribers, preferences, integrations, and agents, and can trigger notifications. The Claude plugin does not include the MCP server.
+
+The one script in this repository, `scripts/package-openai-plugin.sh`, is a maintainer tool that builds the OpenAI upload ZIP. The plugin never runs it.
 
 When a skill applies, it guides the agent (Claude, ChatGPT, or Codex) to run commands in your project or call Novu, and you approve each of those actions:
 
