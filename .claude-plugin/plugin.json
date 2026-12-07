@@ -21,7 +21,7 @@
     "inbox",
     "workflows"
   ],
-  "icon": "./.claude-plugin/icon.png",
+  "icon": "./assets/icon.png",
   "documentationUrl": "https://docs.novu.co",
   "supportUrl": "https://github.com/novuhq/skills/issues"
 }

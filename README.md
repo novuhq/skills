@@ -58,11 +58,21 @@ This repository is also a Claude plugin named `novu`. The plugin manifest is [`.
 /plugin install novu --marketplace novuhq/skills
 ```
 
+### OpenAI plugin
+
+The same skills are packaged as an OpenAI plugin for ChatGPT and Codex. The manifest is the root [`plugin.json`](./plugin.json), and the icon is [`assets/icon.png`](./assets/icon.png). Maintainers build the upload ZIP for [platform.openai.com/plugins](https://platform.openai.com/plugins) from the committed files with:
+
+```bash
+sh scripts/package-openai-plugin.sh
+```
+
+The ZIP is written to `dist/` and contains `plugin.json`, `skills/`, `assets/`, `README.md`, and `LICENSE`.
+
 ## What the plugin runs and sends
 
-The plugin contains only Markdown skills. It has no hooks, MCP servers, scripts, or binaries, and it sends no data by itself.
+The plugin contains only Markdown skills. It has no hooks, MCP servers, or binaries, and it sends no data by itself. The one script in this repository, `scripts/package-openai-plugin.sh`, is a maintainer tool that builds the OpenAI upload ZIP. The plugin never runs it.
 
-When a skill applies, it guides Claude to run commands in your project or call Novu, and you approve each of those actions in Claude Code:
+When a skill applies, it guides the agent (Claude, ChatGPT, or Codex) to run commands in your project or call Novu, and you approve each of those actions:
 
 - **Installing Novu SDKs** such as `@novu/api`, `@novu/framework`, `@novu/react`, `@novu/nextjs`, and `@novu/js` from npm.
 - **Calling the Novu API** (`api.novu.co`, or `eu.api.novu.co` for the EU region) with your `NOVU_SECRET_KEY` to trigger workflows and manage subscribers, topics, and preferences.
