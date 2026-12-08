@@ -60,9 +60,9 @@ This repository is also a Claude plugin named `novu`. The plugin manifest is [`.
 
 ### OpenAI plugin
 
-The same skills are packaged as an OpenAI plugin for ChatGPT and Codex, together with the hosted Novu MCP server. The manifest is [`openai-plugin/plugin.json`](./openai-plugin/plugin.json), the MCP server is declared in [`openai-plugin/mcp.json`](./openai-plugin/mcp.json), and the icon is [`assets/icon.png`](./assets/icon.png). These files sit in `openai-plugin/` rather than the repository root so they don't clash with the Claude plugin's manifest in `.claude-plugin/`.
+The same skills are packaged as an OpenAI plugin for ChatGPT and Codex, together with the hosted Novu MCP server. The manifest is [`openai-plugin/plugin.json`](./openai-plugin/plugin.json), and the MCP server is declared in [`openai-plugin/mcp.json`](./openai-plugin/mcp.json). These files sit in `openai-plugin/` rather than the repository root so they don't clash with the Claude plugin's manifest in `.claude-plugin/`.
 
-To build the upload ZIP for [platform.openai.com/plugins](https://platform.openai.com/plugins), copy `openai-plugin/plugin.json` and `openai-plugin/mcp.json` next to `skills/`, `assets/`, `README.md`, and `LICENSE`, then zip those files with no folder above them.
+To build the upload ZIP for [platform.openai.com/plugins](https://platform.openai.com/plugins), copy everything inside `openai-plugin/` next to `skills/`, `README.md`, and `LICENSE`, then zip those files with no folder above them.
 
 ## What the plugin runs and sends
 
