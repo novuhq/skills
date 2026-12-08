@@ -23,5 +23,7 @@
   ],
   "icon": "./assets/icon.png",
   "documentationUrl": "https://docs.novu.co",
-  "supportUrl": "https://github.com/novuhq/skills/issues"
+  "supportUrl": "https://github.com/novuhq/skills/issues",
+  "privacyPolicyUrl": "https://novu.co/privacy",
+  "termsOfServiceUrl": "https://novu.co/terms"
 }
