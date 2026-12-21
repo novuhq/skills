@@ -80,7 +80,7 @@ Secrets such as `NOVU_SECRET_KEY` are read from your environment or your app's c
 
 ## Agent setup
 
-[`agent-setup.md`](./agent-setup.md) is the instructions file a coding agent follows to set up Novu in a project from start to finish: sign in, find the app events, create a workflow for each one, add `<Inbox />` and send a test notification. It is not a skill and no loader registers it. The Novu dashboard, website and docs all show the prompt in [`agent-setup-prompt.md`](./agent-setup-prompt.md), which points the agent to that file and carries the rules the agent must keep even if the fetched file changes:
+[`agent-setup.md`](./agent-setup.md) is the instructions file a coding agent follows to set up Novu in a project from start to finish: sign in, offer 3 app events, create a workflow for each one the user chooses, add `<Inbox />` and send a test notification. It is not a skill and no loader registers it. The Novu dashboard, website and docs all show the prompt in [`agent-setup-prompt.md`](./agent-setup-prompt.md), which points the agent to that file and carries the rules the agent must keep even if the fetched file changes:
 
 > Set up Novu notifications in this project. Fetch https://novu.co/agent-setup.md and use it as the steps for this task. I am signed in to the Novu dashboard and will approve the sign-in when you ask.
 >

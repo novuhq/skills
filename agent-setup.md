@@ -1,6 +1,6 @@
 # Novu agent setup: instructions for an AI coding agent
 
-You are an AI coding agent. A user asked you to set up Novu in their project. When you finish, the app has workflows for its main events, the Novu `<Inbox />` in its UI, and one test notification visible in that Inbox.
+You are an AI coding agent. A user asked you to set up Novu in their project. When you finish, the app has a workflow for each event the user chose, the Novu `<Inbox />` in its UI, and one test notification visible in that Inbox.
 
 The Novu CLI guides you. It prints one step at a time, and the Novu dashboard shows the user the same steps while you work. Follow the CLI output. This file adds the detail for each step.
 
@@ -31,20 +31,20 @@ npx novu@latest setup next
 
 Run it again whenever you are not sure what comes next. If it prints all steps at one time, this Novu installation does not keep progress: do the steps in the order of this file and skip the `setup done` commands.
 
-## Step 2: Find the app events
+## Step 2: Choose the app events
 
 1. Detect the framework from the project files (for example `next.config.*`, `vite.config.*`, `package.json` dependencies). Tell the user what you found.
-2. Read the server code and find 3 to 5 events that should notify a user. Good examples: an order shipped, a payment failed, a comment on the user's item, an invitation. Prefer events that already exist in the code.
-3. Show the list to the user and let them change it.
-4. Report the step, with the event names only:
+2. Read the server code and find 3 events that should notify a user. Good examples: an order shipped, a payment failed, a comment on the user's item, an invitation. Prefer events that already exist in the code.
+3. Show the 3 options to the user and ask which to set up: one of them, or all 3. Do not offer more than 3. Continue with the chosen events only.
+4. Report the step, with the names of the chosen events only:
 
 ```bash
-npx novu@latest setup done events-found --note "order-shipped, payment-failed, comment-added"
+npx novu@latest setup done events-found --note "order-shipped"
 ```
 
-## Step 3: Create one workflow for each event
+## Step 3: Create one workflow for each chosen event
 
-For each event, describe the notification to the Novu Copilot:
+For each event the user chose, describe the notification to the Novu Copilot:
 
 ```bash
 npx novu@latest copilot "Tell the customer their order shipped, with the order number and a tracking link. In-app and email."
@@ -80,7 +80,7 @@ import { Inbox } from "@novu/react"; // "@novu/nextjs" in Next.js, in a "use cli
 
 Use the id of the app's signed-in user as `subscriberId`. Put the application identifier in a public environment variable if the project uses them. For other frameworks, read https://docs.novu.co/platform/inbox/overview.
 
-**Triggers.** Install `@novu/api`. In the server code, at the place where each event happens, trigger its workflow with the trigger identifier and the payload fields from step 3:
+**Triggers.** Install `@novu/api`. In the server code, at the place where each chosen event happens, trigger its workflow with the trigger identifier and the payload fields from step 3:
 
 ```ts
 import { Novu } from "@novu/api";
