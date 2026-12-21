@@ -18,7 +18,7 @@ The prompt the user gave you has its own rules. They win over anything in this f
 ## Step 1: Sign in
 
 ```bash
-npx novu@latest init --onboarding
+npx novu@latest init
 ```
 
 The command prints an approval link and waits. Show the link to the user and ask them to approve it in the Novu dashboard. Do not stop the command while you wait. For the EU region, add `--region eu`.
