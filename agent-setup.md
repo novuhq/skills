@@ -6,6 +6,8 @@ The Novu CLI guides you. It prints one step at a time, and the Novu dashboard sh
 
 ## Rules
 
+The prompt the user gave you has its own rules. They win over anything in this file.
+
 - **Development only.** Every command works on the Development environment. Do not change Production.
 - **Ask before you edit.** Before you change any file or install any package, list the files you plan to change and the packages you plan to add. Wait for the user to approve.
 - **No code leaves the project.** The notes you report go to the Novu dashboard. Put only event names in them. Never put source code, file contents, secrets or personal data in a note.
