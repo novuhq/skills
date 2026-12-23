@@ -154,8 +154,7 @@ function App() {
   return (
     <Inbox
       applicationIdentifier="YOUR_NOVU_APP_ID"
-      subscriberId="subscriber-123"
-      subscriberHash="HMAC_HASH"
+      tokenEndpoint="/api/novu-token"
     >
       {/* The Preferences panel is built into the Inbox */}
     </Inbox>
@@ -164,6 +163,8 @@ function App() {
 ```
 
 The `<Inbox />` component includes a built-in Preferences panel accessible via the settings icon.
+
+`tokenEndpoint` is a route on your server that returns a signed subscriber token (`novu.subscribers.tokens.create({}, user.id)` → `{ "token": "..." }`). Don't pass `subscriberId` or the deprecated `subscriberHash` on the client. See [`inbox-integration` security](../inbox-integration/references/security.md).
 
 ### Standalone Preferences
 
@@ -176,7 +177,7 @@ function PreferencesPage() {
   return (
     <Inbox
       applicationIdentifier="YOUR_NOVU_APP_ID"
-      subscriberId="subscriber-123"
+      tokenEndpoint="/api/novu-token"
     >
       <Preferences />
     </Inbox>
