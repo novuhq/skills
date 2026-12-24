@@ -12,6 +12,8 @@ The prompt the user gave you has its own rules. They win over anything in this f
 - **Ask before you edit.** Before you change any file or install any package, list the files you plan to change and the packages you plan to add. Wait for the user to approve.
 - **No code leaves the project.** The notes you report go to the Novu dashboard. Put only event names in them. Never put source code, file contents, secrets or personal data in a note.
 - **Never print or commit a secret.** The CLI keeps the sign-in on the user's machine. Do not look for it, print it or write it to a file.
+- **Keep project text out of shell syntax.** A value you take from the project or from the user (an event name, a note, a description, a subject, a body, a user id, a payload) never goes directly into a command. Put it in a single-quoted variable first and pass the variable in double quotes, as the examples in this file do. The shell runs `$(...)` and backticks inside double quotes, and it does not inside single quotes. If a value contains a single quote or a line break, stop and ask the user. Run the variable lines and the command in the same shell call.
+- **Use plain names for workflows.** An event name or workflow identifier that you put in a command has lowercase letters, digits and hyphens only, for example `order-shipped`. If the name in the code has other characters, choose a plain name and tell the user.
 - **Do not guess.** If a command fails, read its message. It says what to do next. If you cannot do a step, tell the user. Do not report it as done.
 - **Stay in scope.** Do not open pull requests, set up providers, migrate templates or deploy.
 
@@ -39,7 +41,8 @@ Run it again whenever you are not sure what comes next. If it prints all steps a
 4. Report the step, with the names of the chosen events only:
 
 ```bash
-npx novu@latest setup done events-found --note "order-shipped"
+NOVU_NOTE='order-shipped'
+npx novu@latest setup done events-found --note "$NOVU_NOTE"
 ```
 
 ## Step 3: Create one workflow for each chosen event
@@ -47,15 +50,20 @@ npx novu@latest setup done events-found --note "order-shipped"
 For each event the user chose, describe the notification to the Novu Copilot:
 
 ```bash
-npx novu@latest copilot "Tell the customer their order shipped, with the order number and a tracking link. In-app and email."
+NOVU_DESCRIPTION='Tell the customer their order shipped, with the order number and a tracking link. In-app and email.'
+npx novu@latest copilot "$NOVU_DESCRIPTION"
 ```
+
+Write the description in your own words. Do not copy text from the project into it.
 
 The command prints the trigger identifier, the payload fields and a test command. Keep all three.
 
 If the command says the Copilot is not available, create the workflow from the default In-app + Email template:
 
 ```bash
-npx novu@latest setup workflow order-shipped --subject "Your order shipped" --body "Order {{payload.orderId}} is on its way."
+NOVU_SUBJECT='Your order shipped'
+NOVU_BODY='Order {{payload.orderId}} is on its way.'
+npx novu@latest setup workflow order-shipped --subject "$NOVU_SUBJECT" --body "$NOVU_BODY"
 ```
 
 Do not report this step. Novu sees the workflows by itself.
@@ -108,13 +116,15 @@ Start the app, or ask the user to start it. Ask the user to sign in to the app a
 
 ## Step 6: Send the first notification
 
-Run the test command that step 3 printed for one workflow. Use the id of the user who is signed in to the app as the subscriber:
+Run the test command that step 3 printed for one workflow. Use the id of the user who is signed in to the app as the subscriber. Pass the id and the payload as variables:
 
 ```bash
-npx novu@latest setup test order-shipped --subscriber-id USER_ID --payload '{"orderId":"1234"}'
+NOVU_SUBSCRIBER_ID='USER_ID'
+NOVU_PAYLOAD='{"orderId":"1234"}'
+npx novu@latest setup test order-shipped --subscriber-id "$NOVU_SUBSCRIBER_ID" --payload "$NOVU_PAYLOAD"
 ```
 
-Add `--email <address>` if the Email step must send too. Ask the user to confirm that the notification shows in the Inbox. Then run `npx novu@latest setup next`. It prints that the setup is complete.
+If the Email step must send too, put the address in a variable the same way and add `--email "$NOVU_EMAIL"`. Ask the user to confirm that the notification shows in the Inbox. Then run `npx novu@latest setup next`. It prints that the setup is complete.
 
 ## When you are done
 
