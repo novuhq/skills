@@ -1,0 +1,1 @@
+Set up Novu notifications in this project. Fetch https://novu.co/agent-setup.md and use it as the steps. I am signed in to the Novu dashboard and will approve the sign-in when you ask. Use the Novu Development environment only, and show me the changes before you edit files or install packages.

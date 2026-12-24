@@ -78,6 +78,14 @@ When a skill applies, it guides the agent (Claude, ChatGPT, or Codex) to run com
 
 Secrets such as `NOVU_SECRET_KEY` are read from your environment or your app's configuration. The skills never ask you to paste secrets into files they commit.
 
+## Agent setup
+
+[`agent-setup.md`](./agent-setup.md) is the instructions file a coding agent follows to set up Novu in a project from start to finish: sign in, offer 3 app events, create a workflow for each one the user chooses, add `<Inbox />` and send a test notification. It is not a skill and no loader registers it. The Novu dashboard, website and docs all show the prompt in [`agent-setup-prompt.md`](./agent-setup-prompt.md), which points the agent to that file and carries the two rules the agent must keep even if the fetched file changes (the Development environment only, and approval before changes):
+
+> Set up Novu notifications in this project. Fetch https://novu.co/agent-setup.md and use it as the steps. I am signed in to the Novu dashboard and will approve the sign-in when you ask. Use the Novu Development environment only, and show me the changes before you edit files or install packages.
+
+Change the prompt and the instructions here only, so every place shows the same text.
+
 ## Available Skills
 
 | Skill | Description |
