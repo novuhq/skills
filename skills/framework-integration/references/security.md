@@ -4,6 +4,8 @@ The Bridge Endpoint is a public HTTP route, so Novu Framework includes builtin p
 
 ## HMAC Authentication
 
+> This is **Bridge request signing** (Novu Cloud → your server) and is unchanged. It's unrelated to the deprecated Inbox `subscriberHash`, which signed subscriber tokens replace (see [below](#bridge-hmac-vs-inbox-subscriber-tokens)).
+
 Each request from Novu Cloud to your Bridge includes a `Novu-Signature` header containing a timestamp and a signature. The Framework's `serve` wrapper verifies the signature against `NOVU_SECRET_KEY` before invoking your workflow handler.
 
 ### Header format
@@ -100,20 +102,21 @@ NOVU_SECRET_KEY=<eu_secret_key>
 4. **Audit logs** — log every Bridge request server-side with subscriber id and workflow id so you can trace any anomaly.
 5. **Set request timeout** — keep your `step.custom` operations under 30s. Longer operations should be enqueued (BullMQ, SQS) and resolved in a separate workflow.
 6. **Don't return secrets in step output** — anything in `subject`/`body`/`data` is delivered to the user.
-7. **Use HMAC for the Inbox too** — see [`inbox-integration` HMAC section](../../inbox-integration/SKILL.md#hmac-authentication).
+7. **Authenticate Inbox users with signed subscriber tokens** — see [`inbox-integration` authentication](../../inbox-integration/SKILL.md#authentication-signed-subscriber-tokens). The Inbox `subscriberHash` (HMAC) is deprecated.
 
-## HMAC for the Inbox vs HMAC for the Bridge
+## Bridge HMAC vs Inbox Subscriber Tokens
 
-These are separate but related:
+These are separate mechanisms. Bridge HMAC is current and handled for you by `serve`. Inbox authentication now uses signed subscriber tokens. The old Inbox HMAC (`subscriberHash` / `contextHash`) is deprecated.
 
-| | Bridge HMAC | Inbox HMAC |
+| | Bridge HMAC | Inbox subscriber token |
 | --- | --- | --- |
 | Direction | Cloud → Bridge | Inbox SDK → Cloud |
 | Purpose | Authenticate Novu's call to your server | Authenticate the subscriber's session |
-| Header / Param | `Novu-Signature` (auto by `serve`) | `subscriberHash` prop on `<Inbox>` |
-| Computed how | Cloud signs with `NOVU_SECRET_KEY` | You compute `HMAC-SHA256(secretKey, subscriberId)` server-side |
+| Header / Param | `Novu-Signature` (auto by `serve`) | `tokenEndpoint` (or `getToken`) prop on `<Inbox>` / `NovuProvider` |
+| Computed how | Cloud signs with `NOVU_SECRET_KEY` | Your token route calls `novu.subscribers.tokens.create({}, user.id)` with `NOVU_SECRET_KEY` |
+| Lifetime | Per request (timestamped) | One hour by default, renewed by the SDK |
 
-Both use the same `NOVU_SECRET_KEY`. See [`inbox-integration` references](../../inbox-integration/references/security.md) for the Inbox HMAC details.
+Both rely on the same `NOVU_SECRET_KEY`, which stays server-side. See [`inbox-integration` security](../../inbox-integration/references/security.md) for the token route and migration from `subscriberHash`.
 
 ## Vercel Preview URLs
 

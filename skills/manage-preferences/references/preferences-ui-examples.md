@@ -1,5 +1,7 @@
 # Preferences UI Examples
 
+The client components authenticate with a **signed subscriber token**. `tokenEndpoint="/api/novu-token"` is a route on your server that calls `novu.subscribers.tokens.create({}, user.id)` and returns `{ "token": "..." }`. Don't pass `subscriberId` or the deprecated `subscriberHash`. See [`inbox-integration` security](../../inbox-integration/references/security.md).
+
 ## Built-In Preferences (Inside Inbox)
 
 The Inbox component includes a built-in Preferences panel. Subscribers access it via the settings icon:
@@ -11,8 +13,7 @@ function App() {
   return (
     <Inbox
       applicationIdentifier={process.env.REACT_APP_NOVU_APP_ID!}
-      subscriberId="subscriber-123"
-      subscriberHash="hmac-hash"
+      tokenEndpoint="/api/novu-token"
     />
   );
 }
@@ -29,8 +30,7 @@ function PreferencesPage() {
   return (
     <Inbox
       applicationIdentifier={process.env.REACT_APP_NOVU_APP_ID!}
-      subscriberId="subscriber-123"
-      subscriberHash="hmac-hash"
+      tokenEndpoint="/api/novu-token"
     >
       <Preferences />
     </Inbox>
@@ -45,7 +45,7 @@ Filter which workflows appear in the Preferences panel:
 ```tsx
 <Inbox
   applicationIdentifier={process.env.REACT_APP_NOVU_APP_ID!}
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   preferencesFilter={{
     tags: ["marketing"],  // only show workflows tagged "marketing"
   }}
@@ -59,7 +59,7 @@ Group workflows in the Preferences panel:
 ```tsx
 <Inbox
   applicationIdentifier={process.env.REACT_APP_NOVU_APP_ID!}
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   preferenceGroups={[
     {
       name: "Account",
@@ -86,8 +86,7 @@ import { Novu } from "@novu/js";
 
 const novu = new Novu({
   applicationIdentifier: "YOUR_NOVU_APP_ID",
-  subscriberId: "subscriber-123",
-  subscriberHash: "hmac-hash",
+  tokenEndpoint: "/api/novu-token",
 });
 
 // Fetch all preferences
@@ -119,18 +118,11 @@ preferences?.[1]?.update({
 
 import { Inbox, Preferences } from "@novu/nextjs";
 
-export function PreferencesPanel({
-  subscriberId,
-  subscriberHash,
-}: {
-  subscriberId: string;
-  subscriberHash: string;
-}) {
+export function PreferencesPanel() {
   return (
     <Inbox
       applicationIdentifier={process.env.NEXT_PUBLIC_NOVU_APP_ID!}
-      subscriberId={subscriberId}
-      subscriberHash={subscriberHash}
+      tokenEndpoint="/api/novu-token"
     >
       <Preferences />
     </Inbox>

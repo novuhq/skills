@@ -65,7 +65,7 @@ Each sub-skill declares its own `inputs:` block. Across the repo:
 
 | Variable | Required by | Purpose |
 | --- | --- | --- |
-| `NOVU_SECRET_KEY` | `novu-trigger-notification`, `novu-manage-subscribers`, `novu-manage-preferences`, `novu-framework-integration`, `novu-dashboard-workflows` | Server-side API key from [dashboard.novu.co/api-keys](https://dashboard.novu.co/api-keys). Used by `@novu/api` and `@novu/framework`. |
+| `NOVU_SECRET_KEY` | `novu-trigger-notification`, `novu-manage-subscribers`, `novu-manage-preferences`, `novu-framework-integration`, `novu-dashboard-workflows`, `novu-inbox-integration` (token route only) | Server-side API key from [dashboard.novu.co/api-keys](https://dashboard.novu.co/api-keys). Used by `@novu/api` and `@novu/framework`, including the server route that creates signed subscriber tokens for the Inbox. |
 | `NOVU_APPLICATION_IDENTIFIER` | `novu-inbox-integration` | Client-side application identifier. Found in dashboard integration settings. |
 
 `novu-design-workflow` is pure design guidance and requires no environment variables. `novu-connect-agent` uses keyless mode by default (no env vars) or `--login` dashboard OAuth when the user has a Novu account.

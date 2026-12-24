@@ -1,5 +1,7 @@
 # React Inbox Examples
 
+Every example uses `tokenEndpoint="/api/novu-token"`: a route on your server that returns a signed subscriber token from `novu.subscribers.tokens.create({}, user.id)`. Don't pass `subscriberId` or the deprecated `subscriberHash`. See [Security](./security.md) for the route and `getToken`.
+
 ## Basic Inbox
 
 ```tsx
@@ -9,8 +11,7 @@ function App() {
   return (
     <Inbox
       applicationIdentifier={process.env.REACT_APP_NOVU_APP_ID!}
-      subscriberId="subscriber-123"
-      subscriberHash="hmac-hash-from-server"
+      tokenEndpoint="/api/novu-token"
     />
   );
 }
@@ -25,7 +26,7 @@ function App() {
   return (
     <Inbox
       applicationIdentifier={process.env.REACT_APP_NOVU_APP_ID!}
-      subscriberId="subscriber-123"
+      tokenEndpoint="/api/novu-token"
       renderBell={(unreadCount) => (
         <button className="bell-button">
           <BellIcon />
@@ -48,7 +49,7 @@ function App() {
   return (
     <Inbox
       applicationIdentifier={process.env.REACT_APP_NOVU_APP_ID!}
-      subscriberId="subscriber-123"
+      tokenEndpoint="/api/novu-token"
       renderNotification={(notification) => (
         <div className="notification-item">
           {notification.avatar && (
@@ -73,7 +74,7 @@ Customize individual parts instead of the entire notification:
 ```tsx
 <Inbox
   applicationIdentifier={process.env.REACT_APP_NOVU_APP_ID!}
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   renderAvatar={(notification) => (
     <img src={notification.avatar || "/default-avatar.png"} className="avatar" />
   )}
@@ -100,7 +101,7 @@ Customize individual parts instead of the entire notification:
 ```tsx
 <Inbox
   applicationIdentifier={process.env.REACT_APP_NOVU_APP_ID!}
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   onNotificationClick={(notification) => {
     console.log("Clicked:", notification.id);
     if (notification.redirect?.url) {
@@ -121,7 +122,7 @@ Customize individual parts instead of the entire notification:
 ```tsx
 <Inbox
   applicationIdentifier={process.env.REACT_APP_NOVU_APP_ID!}
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   appearance={{
     variables: {
       colorPrimary: "#6366F1",
@@ -145,7 +146,7 @@ function NotificationCenter() {
   return (
     <Inbox
       applicationIdentifier={process.env.REACT_APP_NOVU_APP_ID!}
-      subscriberId="subscriber-123"
+      tokenEndpoint="/api/novu-token"
     >
       <Bell />
       <Notifications />

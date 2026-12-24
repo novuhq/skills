@@ -1,9 +1,13 @@
 ---
 name: novu-inbox-integration
-description: Integrate Novu's in-app notification inbox into web applications. Supports React, Next.js, and vanilla JavaScript. Includes the Inbox component (bell icon + notification feed), composable components (Bell, Notifications, InboxContent, Preferences), headless hooks, branded theming, custom render props, multi-tenancy via contexts, tabs, localization, and HMAC security. Use when adding an in-app notification center, bell icon, notification feed, real-time notification updates, or building a personalized and branded notification experience.
+description: Integrate Novu's in-app notification inbox into web applications. Supports React, Next.js, and vanilla JavaScript. Includes the Inbox component (bell icon + notification feed), composable components (Bell, Notifications, InboxContent, Preferences), headless hooks, branded theming, custom render props, multi-tenancy via contexts, tabs, localization, and signed subscriber token authentication (tokenEndpoint / getToken, replacing the deprecated subscriberHash HMAC). Use when adding an in-app notification center, bell icon, notification feed, real-time notification updates, or building a personalized and branded notification experience.
 inputs:
   - name: NOVU_APPLICATION_IDENTIFIER
     description: "Application identifier for client-side Inbox integration. Found in dashboard integration settings."
+    required: true
+    type: string
+  - name: NOVU_SECRET_KEY
+    description: "Server-side API key used only by your token route to create signed subscriber tokens (novu.subscribers.tokens.create). Never expose it to the client."
     required: true
     type: string
 ---
@@ -33,14 +37,32 @@ function App() {
   return (
     <Inbox
       applicationIdentifier="YOUR_NOVU_APP_ID"
-      subscriberId="subscriber-123"
-      subscriberHash="HMAC_HASH"  // Required if HMAC encryption is enabled
+      tokenEndpoint="/api/novu-token"
     />
   );
 }
 ```
 
 This renders a bell icon with unread count. Clicking it opens a popover with the notification feed.
+
+`tokenEndpoint` points at a route on **your** server that returns a signed subscriber token. The token decides who the subscriber is, so the client doesn't pass `subscriberId`. Add the route before rendering the Inbox:
+
+```typescript
+// app/api/novu-token/route.ts (Next.js App Router; any server framework works)
+import { Novu } from "@novu/api";
+
+const novu = new Novu({ secretKey: process.env.NOVU_SECRET_KEY! });
+
+export async function POST() {
+  const user = await getCurrentUser(); // your auth
+  if (!user) return Response.json({ error: "Not signed in" }, { status: 401 });
+
+  const { result } = await novu.subscribers.tokens.create({}, user.id);
+  return Response.json({ token: result.token });
+}
+```
+
+See [Authentication](#authentication-signed-subscriber-tokens) for context, topics, `getToken`, and turning on enforcement.
 
 ## Next.js
 
@@ -60,8 +82,7 @@ export function NotificationInbox() {
   return (
     <Inbox
       applicationIdentifier={process.env.NEXT_PUBLIC_NOVU_APP_ID!}
-      subscriberId="subscriber-123"
-      subscriberHash="HMAC_HASH"
+      tokenEndpoint="/api/novu-token"
     />
   );
 }
@@ -78,8 +99,7 @@ export default function NotificationsPage() {
   return (
     <Inbox
       applicationIdentifier={process.env.NEXT_PUBLIC_NOVU_APP_ID!}
-      subscriberId="subscriber-123"
-      subscriberHash="HMAC_HASH"
+      tokenEndpoint="/api/novu-token"
     />
   );
 }
@@ -103,8 +123,7 @@ function App() {
   return (
     <Inbox
       applicationIdentifier="YOUR_NOVU_APP_ID"
-      subscriberId="subscriber-123"
-      subscriberHash="HMAC_HASH"
+      tokenEndpoint="/api/novu-token"
     >
       <Bell />
       <Notifications />
@@ -139,7 +158,7 @@ import { dark } from "@novu/react/themes";
 
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   appearance={{ baseTheme: dark }}
 />
 ```
@@ -149,7 +168,7 @@ import { dark } from "@novu/react/themes";
 ```tsx
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   appearance={{
     variables: {
       colorPrimary: "#0081F1",
@@ -180,7 +199,7 @@ import inboxStyles from "./inbox.module.css";
 
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   appearance={{
     elements: {
       bellIcon: ({ unreadCount }) =>
@@ -209,7 +228,7 @@ import { RiSettings3Fill, RiNotification3Fill } from "react-icons/ri";
 
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   appearance={{
     icons: {
       bell: () => <RiNotification3Fill />,
@@ -277,7 +296,7 @@ Override individual parts of a notification — keep the surrounding chrome (act
 ```tsx
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   renderBell={(unreadCount) => <MyBell count={unreadCount.total} />}
   renderAvatar={(notification) => <Avatar src={notification.avatar} />}
   renderSubject={(notification) => <strong>{notification.subject}</strong>}
@@ -369,7 +388,7 @@ import { Inbox, SeverityLevelEnum } from "@novu/react";
 
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   tabs={[
     { label: "All", filter: { tags: [] } },
     { label: "Promotions", filter: { tags: ["promotions"] } },
@@ -410,48 +429,38 @@ await novu.trigger({
 });
 ```
 
-### 2. Pass the matching context to the Inbox
+### 2. Pass the matching context IDs to the Inbox
 
 ```tsx
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="user-123"
-  subscriberHash="HMAC_HASH"
-  context={{
-    tenant: {
-      id: "acme-corp",
-      data: { name: "Acme Corporation", plan: "enterprise" },
-    },
-  }}
+  tokenEndpoint="/api/novu-token"
+  context={{ tenant: "acme-corp" }}
 />
 ```
 
-### 3. Secure the context with `contextHash`
+The client passes context **IDs only**. Passing `data` here is a TypeScript error.
 
-Because `context` is set client-side, a hostile user could swap tenant IDs. Generate an HMAC hash of the canonicalized context server-side:
+### 3. Sign the context into the token (server)
+
+The SDK sends the context to your token route as `{ "context": { "tenant": "acme-corp" } }`. Check that the user belongs to each ID, then sign it into the token. The browser can't change a signed context, so a user can't swap tenants. This replaces the deprecated `contextHash`.
 
 ```typescript
-import { createHmac } from "crypto";
-import { canonicalize } from "@tufjs/canonical-json";
+const organization = await findOrganization(user, body.context?.tenant); // null if not a member
+if (!organization) return Response.json({ error: "forbidden" }, { status: 403 });
 
-const context = {
-  tenant: { id: "acme-corp", data: { name: "Acme Corporation", plan: "enterprise" } },
-};
-
-const contextHash = createHmac("sha256", process.env.NOVU_SECRET_KEY!)
-  .update(canonicalize(context))
-  .digest("hex");
+const { result } = await novu.subscribers.tokens.create(
+  {
+    context: {
+      tenant: { id: organization.id, data: { name: organization.name, plan: organization.plan } },
+    },
+  },
+  user.id,
+);
+return Response.json({ token: result.token });
 ```
 
-Pass it alongside the `context`:
-
-```tsx
-<Inbox
-  /* ... */
-  context={context}
-  contextHash={contextHash}
-/>
-```
+Never pass `body.context` to Novu as it is. To switch tenants in React, change the `context` prop. No remount is needed.
 
 ### Context match rules
 
@@ -463,7 +472,7 @@ Pass it alongside the `context`:
 | `{}` | `{ tenant: "acme" }` | ❌ |
 | `{ tenant: "acme" }` | `{ tenant: "globex" }` | ❌ |
 
-Context that doesn't yet exist in Novu is auto-created. Existing context data is **not** auto-updated to prevent overwrites.
+Context that doesn't yet exist in Novu is auto-created. When a token is created with context `data`, Novu replaces the stored data (no merge). Sending only the ID keeps the stored data.
 
 See [Multi-Tenancy Reference](./references/multi-tenancy.md) for full setup, dashboard management, and dynamic content rendering with `{{context}}`.
 
@@ -510,7 +519,7 @@ import { Popover, PopoverTrigger, PopoverContent } from "@radix-ui/react-popover
 
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
 >
   <Popover>
     <PopoverTrigger>
@@ -532,7 +541,7 @@ Override Inbox UI text — useful for multi-language apps or matching your produ
 ```tsx
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   localization={{
     locale: "en-US",
     "inbox.filters.labels.default": "Notifications",
@@ -553,48 +562,45 @@ Override Inbox UI text — useful for multi-language apps or matching your produ
 - Use the `dynamic` map to localize workflow names shown in the Preferences UI.
 - The full key list lives in [`defaultLocalization.ts`](https://github.com/novuhq/novu/blob/next/packages/js/src/ui/config/defaultLocalization.ts).
 
-## HMAC Authentication
+## Authentication (Signed Subscriber Tokens)
 
-**Required in production** to prevent subscriber impersonation. See https://docs.novu.co/platform/inbox/prepare-for-production for the full guide.
+The Inbox authenticates each user with a **signed subscriber token** that your server creates. Full guide: [Authenticate subscribers](https://docs.novu.co/platform/sdks/authenticate-subscribers).
 
-### Generate the hash (server-side)
+> **`subscriberHash` / `contextHash` (HMAC) are deprecated.** Don't generate them in new code. Existing apps should follow [Migrating from HMAC](./references/security.md#migrating-from-hmac).
+
+### 1. Token route (server)
+
+The SDK sends `POST` to the route with cookies, and a body of `{}`, `{ "context": {...} }`, or `{ "topicKey": "..." }`. The route returns `{ "token": "..." }`:
 
 ```typescript
-import { createHmac } from "crypto";
-
-const subscriberHash = createHmac("sha256", process.env.NOVU_SECRET_KEY!)
-  .update(subscriberId)
-  .digest("hex");
+const { result } = await novu.subscribers.tokens.create({}, user.id); // user.id from your session
+return Response.json({ token: result.token });
 ```
 
-### Python
+- Answer `401` when nobody is signed in (the SDK signs the user out) and `403` for a context ID or topic the user can't access.
+- Tokens last one hour by default (`expiresIn`, max 3600 s). The SDK renews them about 60 s before they expire. Don't cache them.
+- Creating a token doesn't create or read the subscriber.
 
-```python
-import hmac, hashlib
-
-subscriber_hash = hmac.new(
-    NOVU_SECRET_KEY.encode(),
-    subscriber_id.encode(),
-    hashlib.sha256,
-).hexdigest()
-```
-
-### Pass to the component
+### 2. Client
 
 ```tsx
-<Inbox
-  applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="subscriber-123"
-  subscriberHash={subscriberHash}
-/>
+<Inbox applicationIdentifier="YOUR_NOVU_APP_ID" tokenEndpoint="/api/novu-token" />
 ```
 
-If you also pass a `context`, generate a `contextHash` (see [Multi-Tenancy](#multi-tenancy-with-contexts)).
+- Use `getToken` (a function that returns the token, `null` to sign out, or throws on an outage) instead of `tokenEndpoint` when you need your own headers, such as bearer auth, or in React Native.
+- The same options work on `NovuProvider` and `new Novu({ ... })` from `@novu/js`.
+- Don't pass `subscriberId`, `subscriber`, `subscriberHash`, or `contextHash` alongside a token.
+
+### 3. Require tokens in Production
+
+Turn it on in the dashboard: **API Keys** → **Signed subscriber tokens** → **Require signed subscriber tokens**. Test in Development first. New Production environments require tokens from the start.
+
+See [Security reference](./references/security.md) for full route examples (Next.js, Express, Python, Go, REST), `getToken`, CORS, and the migration checklist.
 
 ## Common Pitfalls
 
 1. **`applicationIdentifier` is NOT the same as `NOVU_SECRET_KEY`** — the app ID is a public identifier safe for client-side use. The secret key is server-only.
-2. **HMAC hash is mandatory in production** — without it, anyone can impersonate a subscriber by guessing their ID.
+2. **Use a signed subscriber token, not `subscriberId` alone** — without one, anyone can impersonate a subscriber by guessing their ID. Production environments can require tokens, and new ones do by default. `subscriberHash` (HMAC) is deprecated.
 3. **The Inbox only shows notifications from workflows with an `inApp` step** — if your workflow doesn't include `step.inApp()`, nothing appears.
 4. **`"use client"` is required in Next.js App Router** — the Inbox component is client-side only.
 5. **Real-time updates are automatic** — the Inbox uses WebSockets internally. No additional setup needed.
@@ -610,8 +616,8 @@ If you also pass a `context`, generate a `contextHash` (see [Multi-Tenancy](#mul
 
 - [Branding & Styling](./references/branding-and-styling.md) — full appearance API: themes, variables, elements, icons, severity, dynamic callbacks
 - [Personalization](./references/personalization.md) — render props, custom popover (Radix, shadcn Drawer), conditional display, click handlers
-- [Multi-Tenancy with Contexts](./references/multi-tenancy.md) — context-based isolation, securing contextHash, dynamic templates
+- [Multi-Tenancy with Contexts](./references/multi-tenancy.md) — context-based isolation, signing context into the token, dynamic templates
 - [React Inbox Examples](./references/react-inbox-examples.md)
 - [Next.js Inbox Examples](./references/nextjs-inbox-examples.md)
 - [Headless Inbox (Vanilla JS)](./references/headless-inbox-examples.md)
-- [Security (HMAC)](./references/security.md)
+- [Security (Signed Subscriber Tokens)](./references/security.md) — token route, `tokenEndpoint` / `getToken`, enforcement, migrating from HMAC

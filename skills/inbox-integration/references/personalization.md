@@ -25,7 +25,7 @@ import { Inbox, SeverityLevelEnum } from "@novu/react";
 
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   renderBell={(unreadCount) => (
     <button className="relative p-2">
       <BellIcon />
@@ -329,7 +329,7 @@ import { Inbox, Notifications } from "@novu/react";
 
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
 >
   <Notifications />
 </Inbox>
@@ -343,7 +343,7 @@ import { Popover, PopoverTrigger, PopoverContent } from "@radix-ui/react-popover
 
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
 >
   <Popover>
     <PopoverTrigger>
@@ -374,7 +374,7 @@ export function NotificationDrawer() {
   return (
     <Inbox
       applicationIdentifier="YOUR_NOVU_APP_ID"
-      subscriberId="subscriber-123"
+      tokenEndpoint="/api/novu-token"
     >
       <Drawer direction="right">
         <DrawerTrigger className="rounded-full border px-4 py-2">
@@ -403,7 +403,7 @@ export default function NotificationsPage() {
       <h1 className="text-2xl font-semibold mb-6">Notifications</h1>
       <Inbox
         applicationIdentifier="YOUR_NOVU_APP_ID"
-        subscriberId="subscriber-123"
+        tokenEndpoint="/api/novu-token"
       >
         <InboxContent />
       </Inbox>
@@ -421,7 +421,7 @@ Override Inbox UI text per locale. Localization changes UI chrome only — to tr
 ```tsx
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   localization={{
     locale: "en-US",
     "inbox.filters.labels.default": "Notifications",
@@ -497,7 +497,7 @@ import { Inbox, SeverityLevelEnum } from "@novu/react";
 
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   tabs={[
     { label: "All", filter: { tags: [] } },
     { label: "Promotions", filter: { tags: ["promotions"] } },
@@ -528,14 +528,13 @@ import { useRouter } from "next/navigation";
 import { Inbox, SeverityLevelEnum } from "@novu/react";
 import { dark } from "@novu/react/themes";
 
-export function BrandedInbox({ subscriberId, subscriberHash }) {
+export function BrandedInbox() {
   const router = useRouter();
 
   return (
     <Inbox
       applicationIdentifier={process.env.NEXT_PUBLIC_NOVU_APP_ID!}
-      subscriberId={subscriberId}
-      subscriberHash={subscriberHash}
+      tokenEndpoint="/api/novu-token"
       routerPush={(path) => router.push(path)}
       tabs={[
         { label: "All", filter: { tags: [] } },
