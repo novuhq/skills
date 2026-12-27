@@ -47,16 +47,16 @@ npx novu@latest setup done events-found --note "$NOVU_NOTE"
 
 ## Step 3: Create one workflow for each chosen event
 
-For each event the user chose, describe the notification to the Novu Copilot:
+For each event the user chose, describe the notification to the Novu Copilot and give the event's name with `--event`:
 
 ```bash
 NOVU_DESCRIPTION='Tell the customer their order shipped, with the order number and a tracking link. In-app and email.'
-npx novu@latest copilot "$NOVU_DESCRIPTION"
+npx novu@latest copilot "$NOVU_DESCRIPTION" --event order-shipped
 ```
 
-Write the description in your own words. Do not copy text from the project into it.
+Write the description in your own words. Do not copy text from the project into it. The event name is the plain name you reported in step 2, so the workflow gets the name the user chose.
 
-The command prints the trigger identifier, the payload fields and a test command. Keep all three.
+The command prints the trigger identifier, the payload fields and a test command. Keep all three. If it says the Copilot named the workflow differently, use the identifier it printed and tell the user.
 
 If the command says the Copilot is not available, create the workflow from the default In-app + Email template:
 
@@ -78,6 +78,8 @@ Do this in parallel with step 3 if you can. First list the files you will change
 npx novu@latest setup status
 ```
 
+If the status lists a backend URL and a socket URL, the user's Novu is not the US cloud. Keep both for the code below. Without them the Inbox stays empty and the triggers go to the wrong place.
+
 Install `@novu/nextjs` for Next.js or `@novu/react` for other React apps. Add the component where the signed-in user sees it, usually the header:
 
 ```tsx
@@ -86,7 +88,20 @@ import { Inbox } from "@novu/react"; // "@novu/nextjs" in Next.js, in a "use cli
 <Inbox applicationIdentifier="APPLICATION_IDENTIFIER" subscriberId={currentUser.id} />
 ```
 
-Use the id of the app's signed-in user as `subscriberId`. Put the application identifier in a public environment variable if the project uses them. For other frameworks, read https://docs.novu.co/platform/inbox/overview.
+Use the id of the app's signed-in user as `subscriberId`. Put the application identifier in a public environment variable if the project uses them.
+
+Outside the US cloud, add the two URLs from the status:
+
+```tsx
+<Inbox
+  applicationIdentifier="APPLICATION_IDENTIFIER"
+  subscriberId={currentUser.id}
+  backendUrl="BACKEND_URL"
+  socketUrl="SOCKET_URL"
+/>
+```
+
+For other frameworks, read https://docs.novu.co/platform/inbox/overview.
 
 **Triggers.** Install `@novu/api`. In the server code, at the place where each chosen event happens, trigger its workflow with the trigger identifier and the payload fields from step 3:
 
@@ -101,6 +116,8 @@ await novu.trigger({
   payload: { orderId: order.id },
 });
 ```
+
+Outside the US cloud, give the client the backend URL too: `new Novu({ secretKey: process.env.NOVU_SECRET_KEY, serverURL: "BACKEND_URL" })`.
 
 The app reads `NOVU_SECRET_KEY` from its environment. Ask the user to copy the Development secret key from the API Keys page of the Novu dashboard into their local environment file. Do not ask them to paste it in the chat. Make sure that file is in `.gitignore`.
 
