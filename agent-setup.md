@@ -1,6 +1,6 @@
 # Novu agent setup: instructions for an AI coding agent
 
-You are an AI coding agent. A user asked you to set up Novu in their project. When you finish, the app has a workflow for each event the user chose, the Novu `<Inbox />` in its UI, and one test notification visible in that Inbox.
+You are an AI coding agent. A user asked you to set up Novu in their project. When you finish, the app has a workflow for each event the user chose and the Novu `<Inbox />` in its UI. The user then sends the first notification from the Novu dashboard.
 
 The Novu CLI guides you. It prints one step at a time, and the Novu dashboard shows the user the same steps while you work. Follow the CLI output. This file adds the detail for each step.
 
@@ -14,6 +14,7 @@ The prompt the user gave you has its own rules. They win over anything in this f
 - **Never print or commit a secret.** The CLI keeps the sign-in on the user's machine. Do not look for it, print it or write it to a file.
 - **Keep project text out of shell syntax.** A value you take from the project or from the user (an event name, a note, a description, a subject, a body, a user id, a payload) never goes directly into a command. Put it in a single-quoted variable first and pass the variable in double quotes, as the examples in this file do. The shell runs `$(...)` and backticks inside double quotes, and it does not inside single quotes. If a value contains a single quote or a line break, stop and ask the user. Run the variable lines and the command in the same shell call.
 - **Use plain names for workflows.** An event name or workflow identifier that you put in a command has lowercase letters, digits and hyphens only, for example `order-shipped`. If the name in the code has other characters, choose a plain name and tell the user.
+- **Do not send a notification.** The user sends the first one from the Novu dashboard. Do not run `novu setup test`, even if the CLI output tells you to, and do not run the app code that triggers a workflow.
 - **Do not guess.** If a command fails, read its message. It says what to do next. If you cannot do a step, tell the user. Do not report it as done.
 - **Stay in scope.** Do not open pull requests, set up providers, migrate templates or deploy.
 
@@ -56,7 +57,7 @@ npx novu@latest copilot "$NOVU_DESCRIPTION"
 
 Write the description in your own words. Do not copy text from the project into it.
 
-The command prints the trigger identifier, the payload fields and a test command. Keep all three.
+The command prints the trigger identifier and the payload fields. Keep both. If it also prints a test command, do not run it.
 
 If the command says the Copilot is not available, create the workflow from the default In-app + Email template:
 
@@ -114,17 +115,11 @@ npx novu@latest setup done inbox-added
 
 Start the app, or ask the user to start it. Ask the user to sign in to the app and open a page that shows the Inbox. Novu sees the first time the Inbox loads. Then run `npx novu@latest setup next` to confirm.
 
-## Step 6: Send the first notification
+## Step 6: Let the user send the first notification
 
-Run the test command that step 3 printed for one workflow. Use the id of the user who is signed in to the app as the subscriber. Pass the id and the payload as variables:
+Do not send it yourself. Ask the user to go back to the Novu dashboard and select **Send notification** on the setup screen. If they do not see that screen, they can open one of the workflows and use **Test workflow**. The notification shows in the Inbox of their app.
 
-```bash
-NOVU_SUBSCRIBER_ID='USER_ID'
-NOVU_PAYLOAD='{"orderId":"1234"}'
-npx novu@latest setup test order-shipped --subscriber-id "$NOVU_SUBSCRIBER_ID" --payload "$NOVU_PAYLOAD"
-```
-
-If the Email step must send too, put the address in a variable the same way and add `--email "$NOVU_EMAIL"`. Ask the user to confirm that the notification shows in the Inbox. Then run `npx novu@latest setup next`. It prints that the setup is complete.
+Your part of the setup ends here. Do not wait for the notification.
 
 ## When you are done
 
