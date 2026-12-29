@@ -119,6 +119,8 @@ Start the app, or ask the user to start it. Ask the user to sign in to the app a
 
 Do not send it yourself. Ask the user to go back to the Novu dashboard and select **Send notification** on the setup screen. If they do not see that screen, they can open one of the workflows and use **Test workflow**. The notification shows in the Inbox of their app.
 
+For **Test workflow**, tell the user which subscriber to select: the id that the app gives `<Inbox />` for the signed-in user. The form starts with the id of their Novu account, which the Inbox of the app does not show. If the app gives `<Inbox />` a `context`, the user must enter the same context.
+
 Your part of the setup ends here. Do not wait for the notification.
 
 ## When you are done
