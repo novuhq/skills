@@ -89,6 +89,40 @@ import { Inbox } from "@novu/react"; // "@novu/nextjs" in Next.js, in a "use cli
 
 Use the id of the app's signed-in user as `subscriberId`. Put the application identifier in a public environment variable if the project uses them. For other frameworks, read https://docs.novu.co/platform/inbox/overview.
 
+**Inbox styling.** Make the Inbox look like a part of the app, not like Novu's default. First read the app's design: its theme file, CSS variables or Tailwind config, and an existing popover, menu or card near the place of the Inbox. Use only values you find there, and do not change the app's own styles. Set them in the `appearance` prop. This example is for an app with shadcn/ui variables that hold a full color; use the names and values of the project instead:
+
+```tsx
+<Inbox
+  applicationIdentifier="APPLICATION_IDENTIFIER"
+  subscriberId={currentUser.id}
+  appearance={{
+    variables: {
+      colorBackground: "var(--popover)",
+      colorForeground: "var(--popover-foreground)",
+      colorPrimary: "var(--primary)",
+      colorPrimaryForeground: "var(--primary-foreground)",
+      colorSecondary: "var(--secondary)",
+      colorSecondaryForeground: "var(--secondary-foreground)",
+      colorNeutral: "var(--popover-foreground)",
+      colorRing: "var(--ring)",
+      fontSize: "18.3px", // notification text of 14px
+      borderRadius: "var(--radius)",
+    },
+    elements: {
+      inbox__popoverContent: { border: "1px solid var(--border)", borderRadius: "var(--radius)" },
+    },
+  }}
+/>
+```
+
+- **Colors:** if a CSS variable holds only the numbers of a color, wrap it, for example `hsl(var(--primary))`. With CSS variables the Inbox follows the light and dark mode of the app. If the app has a dark mode without CSS variables, give the values of the active mode. Leave out a variable the app has no value for.
+- **`colorNeutral`:** it is for borders and hover backgrounds, and the Inbox draws it nearly transparent. Give it the app's text color, not its light border color.
+- **`fontSize`:** it is a base that the Inbox scales down. The text of a notification is 0.766 of it and the title in the header is 0.875 of it. Divide the text size of the app's menus and lists by 0.766.
+- **`borderRadius`:** it is the radius of the app's buttons. The Inbox popover gets twice that radius, so set the `borderRadius` of `inbox__popoverContent` to the radius of the app's popovers.
+- **Font family:** there is no variable for it. The Inbox inherits it from the element around it, so put the Inbox where the app's font applies.
+- **`elements`:** use style objects, only for what the variables cannot do, for example the border and shadow of the popover.
+- **Bell:** match it to the icon buttons next to it in size, color and spacing. If the app has its own icon set, pass its bell as `icons.bell`. The bell of Novu takes its color from `colorForeground`.
+
 **Triggers.** Install `@novu/api`. In the server code, at the place where each chosen event happens, trigger its workflow with the trigger identifier and the payload fields from step 3:
 
 ```ts
@@ -113,7 +147,11 @@ npx novu@latest setup done inbox-added
 
 ## Step 5: Load the Inbox
 
-Start the app, or ask the user to start it. Ask the user to sign in to the app and open a page that shows the Inbox. Novu sees the first time the Inbox loads. Then run `npx novu@latest setup next` to confirm.
+Start the app, or ask the user to start it. Ask the user to sign in to the app and open a page that shows the Inbox. Novu sees the first time the Inbox loads.
+
+If you can see the page, open the Inbox and compare it with the UI around it: font, text size, colors, corners and the bell, in light and dark mode if the app has both. Fix what does not match. If you cannot see it, ask the user if it matches.
+
+Then run `npx novu@latest setup next` to confirm.
 
 ## Step 6: Let the user send the first notification
 
