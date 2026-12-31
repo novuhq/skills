@@ -16,6 +16,7 @@ The prompt the user gave you has its own rules. They win over anything in this f
 - **Use plain names for workflows.** An event name or workflow identifier that you put in a command has lowercase letters, digits and hyphens only, for example `order-shipped`. If the name in the code has other characters, choose a plain name and tell the user.
 - **Do not send a notification.** The user sends the first one from the Novu dashboard. Do not run `novu setup test`, even if the CLI output tells you to, and do not run the app code that triggers a workflow.
 - **Do not guess.** If a command fails, read its message. It says what to do next. If you cannot do a step, tell the user. Do not report it as done.
+- **Recommend the next step.** Each time you stop for the user (a question, an approval, a wait), end with one recommendation: what you advise them to choose or do now, and why in one line. If you see that a later step needs something that is missing (the app cannot start, an environment file or a variable is missing, the database is not set up), say it at this stop, not when you reach that step. Recommend the exact command or action that fixes it, and offer to run it if you can. A recommendation is not an approval: still wait for the user's answer.
 - **Stay in scope.** Do not open pull requests, set up providers, migrate templates or deploy.
 
 ## Step 1: Sign in
@@ -38,7 +39,7 @@ Run it again whenever you are not sure what comes next. If it prints all steps a
 
 1. Detect the framework from the project files (for example `next.config.*`, `vite.config.*`, `package.json` dependencies). Tell the user what you found.
 2. Read the server code and find 3 events that should notify a user. Good examples: an order shipped, a payment failed, a comment on the user's item, an invitation. Prefer events that already exist in the code.
-3. Show the 3 options to the user and ask which to set up: one of them, or all 3. Do not offer more than 3. Continue with the chosen events only.
+3. Show the 3 options to the user and ask which to set up: one of them, or all 3. Do not offer more than 3. Say which you recommend and why, for example the event that is easiest to test in the app. Continue with the chosen events only.
 4. Report the step, with the names of the chosen events only:
 
 ```bash
@@ -168,4 +169,5 @@ Tell the user:
 - which workflows you created and where the app triggers them;
 - which files you changed;
 - anything you could not do;
-- that the Novu dashboard now shows the result, and that Production is not set up.
+- that the Novu dashboard now shows the result, and that Production is not set up;
+- the one thing you recommend they do next.
