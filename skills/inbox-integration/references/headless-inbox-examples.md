@@ -15,10 +15,13 @@ import { Novu } from "@novu/js";
 
 const novu = new Novu({
   applicationIdentifier: "YOUR_NOVU_APP_ID",
-  subscriberId: "subscriber-123",
-  subscriberHash: "hmac-hash-from-server",
+  tokenEndpoint: "/api/novu-token", // your server route that returns { token }
 });
 ```
+
+`tokenEndpoint` points at a route on your server that calls `novu.subscribers.tokens.create({}, user.id)` from `@novu/api` and returns `{ "token": "..." }`. The token decides who the subscriber is, so don't pass `subscriberId`. Use `getToken` (a function that returns the token) instead when you need custom headers. `subscriberHash` (HMAC) is deprecated. See [Security](./security.md).
+
+Switch tenants with `await novu.changeContext({ context: { tenant: "globex" } })`. Sign users in and out with `novu.signIn()` / `novu.signOut()`. `changeSubscriber()` rejects in token mode.
 
 ## Fetch Notifications
 
@@ -140,8 +143,7 @@ The `@novu/js` client automatically maintains a WebSocket connection for real-ti
 
   const novu = new Novu({
     applicationIdentifier: "YOUR_NOVU_APP_ID",
-    subscriberId: "subscriber-123",
-    subscriberHash: "hmac-hash",
+    tokenEndpoint: "/api/novu-token",
   });
 
   // Render notifications

@@ -36,7 +36,7 @@ import { dark } from "@novu/react/themes";
 
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   appearance={{ baseTheme: dark }}
 />
 ```
@@ -284,7 +284,7 @@ import {
 
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   appearance={{
     icons: {
       bell: () => <RiNotification3Fill />,
@@ -329,7 +329,7 @@ import {
 ```tsx
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="subscriber-123"
+  tokenEndpoint="/api/novu-token"
   appearance={{ elements: { popoverContent: "novu-popover-content" } }}
 />
 ```

@@ -17,7 +17,7 @@ The Inbox uses **exact-match** filtering. The full context object passed to the 
 | `{ tenant: "acme" }` | `{}` | ❌ |
 | `{ tenant: "acme", app: "first" }` | `{ tenant: "acme" }` | ❌ |
 
-This isolation makes context predictable and tamper-resistant (when combined with `contextHash`).
+This isolation makes context predictable. It becomes tamper-resistant when the context is signed into the subscriber token on your server (see step 4).
 
 ## End-to-end setup
 
@@ -44,7 +44,7 @@ You can also pass a bare string for simple cases:
 const acmeContext = { tenant: "acme-corp" };
 ```
 
-Contexts are **auto-created** when first seen by Novu (via trigger or Inbox). Existing contexts are **not** auto-updated to prevent overwriting tenant data.
+Contexts are **auto-created** when first seen by Novu (via a trigger or a subscriber token). When a token is created with context `data`, Novu replaces the stored data (no merge). Sending only the ID keeps the stored data.
 
 To manage contexts manually, use the dashboard's **Contexts** section, the API, or `@novu/api`.
 
@@ -77,58 +77,54 @@ import { Inbox } from "@novu/react";
 
 <Inbox
   applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="user-123"
-  subscriberHash={subscriberHash}
-  context={{
-    tenant: {
-      id: "acme-corp",
-      data: { name: "Acme Corporation", plan: "enterprise" },
-    },
-  }}
+  tokenEndpoint="/api/novu-token"
+  context={{ tenant: "acme-corp" }}
 />;
 ```
 
-If a subscriber switches tenants in your app, re-render the Inbox with the new context. The Inbox automatically refetches notifications and reconnects the WebSocket scope.
+The client passes context **IDs only**. Passing `data` in the client `context` is a TypeScript error. Set context data on the server (step 4).
 
-### 4. Secure the context with `contextHash`
+If a subscriber switches tenants in your app, change the `context` prop. No remount is needed. The SDK asks your token route for a new token, refetches notifications, and moves the WebSocket to the new scope.
 
-Because `context` is set on the client, a hostile user could swap the tenant ID to peek at another tenant's notifications. To prevent that, generate an HMAC hash of a **canonicalized** context server-side.
+### 4. Sign the context into the token
 
-Canonicalization is required because JSON objects with the same data but different key order would otherwise produce different hashes. Use a library that implements [RFC-8259](https://datatracker.ietf.org/doc/html/rfc8259) canonicalization.
+Because `context` is set on the client, a hostile user could swap the tenant ID to peek at another tenant's notifications. To prevent that, your token route checks each context ID and signs the context into the subscriber token. The token decides the context, and the browser can't change it.
+
+> This replaces the deprecated `contextHash` (an HMAC of the canonicalized context). Don't generate `contextHash` in new code.
+
+The SDK sends `POST /api/novu-token` with `{ "context": { "tenant": "acme-corp" } }`:
 
 ```typescript
-import { createHmac } from "crypto";
-import { canonicalize } from "@tufjs/canonical-json";
+// app/api/novu-token/route.ts
+import { Novu } from "@novu/api";
 
-const context = {
-  tenant: {
-    id: "acme-corp",
-    data: { name: "Acme Corporation", plan: "enterprise" },
-  },
-};
+const novu = new Novu({ secretKey: process.env.NOVU_SECRET_KEY! });
+const forbidden = () => Response.json({ error: "forbidden" }, { status: 403 });
 
-export function getContextHash(context: object): string {
-  return createHmac("sha256", process.env.NOVU_SECRET_KEY!)
-    .update(canonicalize(context))
-    .digest("hex");
+export async function POST(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) return Response.json({ error: "Not signed in" }, { status: 401 });
+
+  const body: { context?: Record<string, string> } = await request.json().catch(() => ({}));
+
+  // Never pass body.context to Novu as it is. Check each ID and build the context yourself.
+  const context: Record<string, string | { id: string; data?: object }> = {};
+  for (const [type, id] of Object.entries(body.context ?? {})) {
+    if (type !== "tenant") return forbidden();
+    const organization = await findOrganization(user, id); // null if the user isn't a member
+    if (!organization) return forbidden();
+    context.tenant = {
+      id: organization.id,
+      data: { name: organization.name, plan: organization.plan },
+    };
+  }
+
+  const { result } = await novu.subscribers.tokens.create({ context }, user.id);
+  return Response.json({ token: result.token });
 }
-
-const contextHash = getContextHash(context);
 ```
 
-Pass both `context` and `contextHash` to the Inbox:
-
-```tsx
-<Inbox
-  applicationIdentifier="YOUR_NOVU_APP_ID"
-  subscriberId="user-123"
-  subscriberHash={subscriberHash}
-  context={context}
-  contextHash={contextHash}
-/>
-```
-
-> If you change the `context` you must regenerate the `contextHash`. The hash is bound to the exact, canonicalized JSON.
+In `@novu/js`, switch tenants with `await novu.changeContext({ context: { tenant: "globex" } });`. In token mode `novu.context` returns `undefined`, so read `novu.contextKey` instead.
 
 ## Patterns
 
@@ -140,7 +136,7 @@ Pass both `context` and `contextHash` to the Inbox:
 import { useState } from "react";
 import { Inbox } from "@novu/react";
 
-export function MultiTenantInbox({ user, tenants }) {
+export function MultiTenantInbox({ tenants }) {
   const [activeTenant, setActiveTenant] = useState(tenants[0]);
 
   return (
@@ -156,23 +152,15 @@ export function MultiTenantInbox({ user, tenants }) {
 
       <Inbox
         applicationIdentifier={process.env.NEXT_PUBLIC_NOVU_APP_ID!}
-        subscriberId={user.id}
-        subscriberHash={user.subscriberHash}
-        context={{ tenant: activeTenant }}
-        contextHash={user.contextHashByTenant[activeTenant.id]}
+        tokenEndpoint="/api/novu-token"
+        context={{ tenant: activeTenant.id }}
       />
     </>
   );
 }
 ```
 
-Pre-compute one `contextHash` per tenant on the server:
-
-```ts
-const contextHashByTenant = Object.fromEntries(
-  user.tenants.map((t) => [t.id, getContextHash({ tenant: t })]),
-);
-```
+Changing `context` makes the SDK request a new token with the new tenant ID. Your token route rejects (`403`) any tenant the user doesn't belong to, so there's nothing to precompute per tenant.
 
 ### Per-feature scoping
 
@@ -214,15 +202,15 @@ You can also branch workflow logic on context. See [Contexts in Workflows](https
 ## Operational notes
 
 - **Auto-create**: contexts referenced for the first time are automatically created in Novu. Visible in the dashboard under **Contexts**.
-- **No auto-update**: existing context data is never overwritten by a new trigger or Inbox initialization. To update tenant data, use the API.
-- **Context + HMAC**: when HMAC is enforced for the project, you must also pass `contextHash` if `context` is set. Subscribers will see no notifications otherwise.
-- **Order-independent hashing**: always canonicalize the JSON before hashing so `{ a: 1, b: 2 }` and `{ b: 2, a: 1 }` produce the same hash.
-- **Tenant switch ⇒ re-render**: changing `context` triggers a re-fetch and a new WebSocket subscription scope.
+- **Data on token creation**: creating a token with context `data` replaces the stored data. Tenant data is shared across users, so the last write wins. Send only the ID if you don't want to overwrite it.
+- **Context + tokens**: the token decides the context. Validate every context ID in the token route and answer `403` for IDs the user can't access.
+- **Deprecated `contextHash`**: HMAC context hashes still work until **Require signed subscriber tokens** is turned on for the environment. Migrate to tokens. See [Security](./security.md#migrating-from-hmac).
+- **Tenant switch**: changing `context` fetches a new token, re-fetches notifications, and moves the WebSocket to the new scope.
 
 ## Common pitfalls
 
 1. **Empty context vs no context** — `context={{}}` is treated as "no context". Notifications triggered with a non-empty context will not appear, and vice versa.
 2. **Mismatched object shape** — `{ tenant: "acme" }` is not equal to `{ tenant: { id: "acme" } }`. Pick one shape and use it consistently in both trigger and Inbox.
-3. **Forgetting to regenerate the hash** — any change to the context object requires a new `contextHash`. A stale hash silently drops notifications.
-4. **Canonicalization mismatch** — if your server canonicalizes but your test fixture doesn't (or vice versa), hashes diverge. Always go through the same `canonicalize` step.
+3. **Passing `body.context` straight to `tokens.create`** — that lets the browser choose any tenant. Check each ID against the signed-in user and build the context on the server.
+4. **Passing `data` in the client `context`** — it's a TypeScript error in token mode. Set context data in the token route.
 5. **Storing secrets in `data`** — context data is read from the client. Don't include API keys, tokens, or PII you wouldn't otherwise expose.

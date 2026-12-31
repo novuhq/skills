@@ -72,10 +72,11 @@ Using `@novu/js`:
 import { Novu } from "@novu/js";
 
 const novu = new Novu({
+  // Route on your server that returns a signed subscriber token from
+  // novu.subscribers.tokens.create({}, user.id). Don't pass subscriberId or the
+  // deprecated subscriberHash. https://docs.novu.co/platform/sdks/authenticate-subscribers
   applicationIdentifier: "YOUR_NOVU_APP_ID",
-  subscriberId: "subscriber-123",
-  // subscriberHash is required if HMAC encryption is turned on. Read more https://docs.novu.co/platform/inbox/prepare-for-production#secure-your-inbox-with-hmac-encryption
-  subscriberHash: "hmac-hash",
+  tokenEndpoint: "/api/novu-token",
 });
 
 // List preferences
